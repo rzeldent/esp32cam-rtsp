@@ -4,12 +4,12 @@
 
 #include <stdint.h>
 
-#include <driver/i2s.h>
+#include <driver/i2s_std.h>
 
 // Captures audio from an I2S MEMS microphone, downsamples it to 8 kHz mono and encodes it to G.711 a-law so it can be streamed over RTP (payload 8).
 //
-// Example (Seeed Studio XIAO ESP32S3 Sense onboard microphone):
-//   micro_rtsp_audio_i2s audio(17 /* bclk */, 42 /* ws */, 41 /* din */);
+// Example (ESP32CAM V2 with an INMP441 microphone):
+//   micro_rtsp_source_audio_i2s audio(I2S_NUM_1, 2 /* bclk */, 4 /* ws */, 13 /* din */);
 //   audio.begin();
 
 class micro_rtsp_source_audio_i2s : public micro_rtsp_source_audio
@@ -18,6 +18,8 @@ public:
     // bclk_pin - I2S bit clock (BCK), ws_pin - word select (WS), data_pin - data in (DIN)
     micro_rtsp_source_audio_i2s(i2s_port_t i2s_port, int8_t bclk_pin, int8_t ws_pin, int8_t data_pin);
     virtual ~micro_rtsp_source_audio_i2s();
+    micro_rtsp_source_audio_i2s(const micro_rtsp_source_audio_i2s &) = delete;
+    micro_rtsp_source_audio_i2s &operator=(const micro_rtsp_source_audio_i2s &) = delete;
 
     // Initialize the I2S peripheral. Call once before the server starts.
     bool begin();
@@ -39,6 +41,7 @@ private:
     int8_t bclk_pin_;
     int8_t ws_pin_;
     int8_t data_pin_;
+    i2s_chan_handle_t rx_channel_;
     bool initialized_;
 
     // DMA buffer holding raw 16 bit PCM samples (one 20 ms chunk at 16 kHz)

@@ -397,21 +397,23 @@ Receiving SRTP on UDP 50000 ...
 
 ### Audio
 
-When the board has an onboard I2S microphone, an additional audio track is offered and streamed
+When an I2S microphone is configured, an additional audio track is offered and streamed
 together with the video as G.711 a-law (PCMA, 8 kHz mono). VLC plays it automatically.
-Currently audio is enabled for the Seeed Studio XIAO ESP32S3 SENSE board (see `boards/` and the
-`MIC_I2S_*` defines). To enable it on another board, add the microphone I2S pins to its board
+The `esp32cam_v2_inmp441` board configuration enables an external INMP441 microphone.
+The XIAO ESP32S3 Sense onboard microphone uses PDM, which is not currently supported.
+To enable an I2S microphone on another board, add its pins and I2S port to the board
 configuration, for example:
 
 ```json
-"'-D MIC_I2S_BCLK=17'",
-"'-D MIC_I2S_WS=42'",
-"'-D MIC_I2S_DIN=41'"
+"'-D MIC_I2S_BCLK=2'",
+"'-D MIC_I2S_WS=4'",
+"'-D MIC_I2S_DIN=13'",
+"'-D MIC_I2S_PORT=I2S_NUM_1'"
 ```
 
 #### External MEMS Microphone (INMP441) for ESP32CAM V2
 
-The ESP32-CAM V3 (Type-C) board can be used with an external **INMP441 I2S MEMS microphone** to add audio streaming capability. A pre-configured board definition `esp32cam_v2_inmp441` is available in PlatformIO.
+The ESP32-CAM V2 (Type-C) board can be used with an external **INMP441 I2S MEMS microphone** to add audio streaming capability. A pre-configured board definition `esp32cam_v2_inmp441` is available in PlatformIO.
 
 **Wiring the INMP441 to ESP32-CAM V2:**
 
@@ -435,13 +437,14 @@ The ESP32-CAM V3 (Type-C) board can be used with an external **INMP441 I2S MEMS 
    Or build/upload with:
    ```sh
    pio run -e esp32cam_v2_inmp441
-   pio run -t upload -e esp32cam_v3_inmp441
+   pio run -t upload -e esp32cam_v2_inmp441
    ```
 
 2. The board configuration automatically defines the I2S pins:
    - `MIC_I2S_BCLK=2`
    - `MIC_I2S_WS=4`
    - `MIC_I2S_DIN=13`
+   - `MIC_I2S_PORT=I2S_NUM_1`
 
 3. After flashing, the RTSP stream will include an audio track (G.711 a-law, 8 kHz mono) alongside the video.
 

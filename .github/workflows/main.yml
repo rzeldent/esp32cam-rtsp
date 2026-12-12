@@ -30,20 +30,14 @@ jobs:
           - esp32cam_ttgo_t_camera
           - esp32cam_ttgo_t_journal
           - m5stack-timer-cam
-          - esp32cam_v3
-          - esp32cam_v3_inmp441
+          - esp32cam_v2
+          - esp32cam_v2_inmp441
 
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: 'true'
 
-      - name: Generate HTML files
-        run: |
-          chmod +x ./generate_html.sh
-          ./generate_html.sh
-        shell: bash
-        
       - uses: actions/cache@v6
         with:
           path: |
@@ -56,7 +50,13 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.12'
+
+      - name: Generate HTML files
+        run: |
+          chmod +x ./generate_html.sh
+          ./generate_html.sh
+        shell: bash
 
       - name: Install PlatformIO
         run: python -m pip install platformio
