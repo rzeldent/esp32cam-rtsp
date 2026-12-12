@@ -1,5 +1,4 @@
 #include <esp32-hal-log.h>
-#include <driver/i2s.h>
 
 #include "micro_rtsp_source_audio_i2s.h"
 
@@ -7,8 +6,8 @@
 static constexpr uint32_t i2s_sample_rate = 16000;
 static constexpr uint32_t output_sample_rate = 8000;
 
-micro_rtsp_source_audio_i2s::micro_rtsp_source_audio_i2s(int8_t bclk_pin, int8_t ws_pin, int8_t data_pin)
-    : bclk_pin_(bclk_pin), ws_pin_(ws_pin), data_pin_(data_pin), initialized_(false), alaw_size_(0)
+micro_rtsp_source_audio_i2s::micro_rtsp_source_audio_i2s(i2s_port_t i2s_port, int8_t bclk_pin, int8_t ws_pin, int8_t data_pin)
+    : i2s_port_(i2s_port), bclk_pin_(bclk_pin), ws_pin_(ws_pin), data_pin_(data_pin), initialized_(false), alaw_size_(0)
 {
 }
 
@@ -45,18 +44,18 @@ bool micro_rtsp_source_audio_i2s::begin()
     pin_config.data_out_num = I2S_PIN_NO_CHANGE;
     pin_config.data_in_num = data_pin_;
 
-    auto err = i2s_driver_install(I2S_NUM_0, &i2s_config, 0, nullptr);
+    auto err = i2s_driver_install(i2s_port_, &i2s_config, 0, nullptr);
     if (err != ESP_OK)
     {
         log_e("I2S driver install failed: 0x%x", err);
         return false;
     }
 
-    err = i2s_set_pin(I2S_NUM_0, &pin_config);
+    err = i2s_set_pin(i2s_port_, &pin_config);
     if (err != ESP_OK)
     {
         log_e("I2S set pin failed: 0x%x", err);
-        i2s_driver_uninstall(I2S_NUM_0);
+        i2s_driver_uninstall(i2s_port_);
         return false;
     }
 
@@ -75,7 +74,7 @@ bool micro_rtsp_source_audio_i2s::update()
     const size_t bytes_to_read = samples_to_read * sizeof(int16_t);
 
     size_t bytes_read = 0;
-    auto err = i2s_read(I2S_NUM_0, pcm_buffer_, bytes_to_read, &bytes_read, pdMS_TO_TICKS(20));
+    auto err = i2s_read(i2s_port_, pcm_buffer_, bytes_to_read, &bytes_read, pdMS_TO_TICKS(20));
     if (err != ESP_OK)
     {
         log_e("I2S read failed: 0x%x", err);
@@ -97,7 +96,7 @@ uint8_t micro_rtsp_source_audio_i2s::linear_to_alaw(int16_t pcm)
     uint8_t sign = (pcm >> 8) & 0x80;
     if (sign != 0)
         pcm = (int16_t)-pcm;
-        
+
     if (pcm > 32635)
         pcm = 32635;
 

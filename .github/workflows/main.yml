@@ -25,14 +25,13 @@ jobs:
           - esp32cam_m5stack_unitcam
           - esp32cam_m5stack_unitcams3
           - esp32cam_m5stack_wide
-          - esp32cam_s3_cam_v3
           - esp32cam_s3_wroom_n16r8
           - esp32cam_seeed_xiao_esp32s3_sense
           - esp32cam_ttgo_t_camera
           - esp32cam_ttgo_t_journal
           - m5stack-timer-cam
-          - esp32cam_s3_cam_v3
-          - esp32cam_s3_cam_v3_inmp441
+          - esp32cam_v3
+          - esp32cam_v3_inmp441
 
     steps:
       - uses: actions/checkout@v7

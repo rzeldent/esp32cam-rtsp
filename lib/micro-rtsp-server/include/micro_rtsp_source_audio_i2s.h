@@ -4,6 +4,8 @@
 
 #include <stdint.h>
 
+#include <driver/i2s.h>
+
 // Captures audio from an I2S MEMS microphone, downsamples it to 8 kHz mono and encodes it to G.711 a-law so it can be streamed over RTP (payload 8).
 //
 // Example (Seeed Studio XIAO ESP32S3 Sense onboard microphone):
@@ -14,7 +16,7 @@ class micro_rtsp_source_audio_i2s : public micro_rtsp_source_audio
 {
 public:
     // bclk_pin - I2S bit clock (BCK), ws_pin - word select (WS), data_pin - data in (DIN)
-    micro_rtsp_source_audio_i2s(int8_t bclk_pin, int8_t ws_pin, int8_t data_pin);
+    micro_rtsp_source_audio_i2s(i2s_port_t i2s_port, int8_t bclk_pin, int8_t ws_pin, int8_t data_pin);
     virtual ~micro_rtsp_source_audio_i2s();
 
     // Initialize the I2S peripheral. Call once before the server starts.
@@ -33,6 +35,7 @@ public:
 private:
     static uint8_t linear_to_alaw(int16_t sample);
 
+    i2s_port_t i2s_port_;
     int8_t bclk_pin_;
     int8_t ws_pin_;
     int8_t data_pin_;

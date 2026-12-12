@@ -406,33 +406,33 @@ configuration, for example:
 "'-D MIC_I2S_DIN=41'"
 ```
 
-#### External MEMS Microphone (INMP441) for ESP32-S3-CAM V3
+#### External MEMS Microphone (INMP441) for ESP32CAM V2
 
-The ESP32-S3-CAM V3 (Type-C) board can be used with an external **INMP441 I2S MEMS microphone** to add audio streaming capability. A pre-configured board definition `esp32cam_s3_cam_v3_inmp441` is available in PlatformIO.
+The ESP32-CAM V3 (Type-C) board can be used with an external **INMP441 I2S MEMS microphone** to add audio streaming capability. A pre-configured board definition `esp32cam_v2_inmp441` is available in PlatformIO.
 
-**Wiring the INMP441 to ESP32-S3-CAM V3:**
+**Wiring the INMP441 to ESP32-CAM V2:**
 
-| INMP441 Pin | ESP32-S3-CAM V3 GPIO | Description |
-|-------------|---------------------|-------------|
-| VDD         | 3.3V                | Power supply (3.3V) |
-| GND         | GND                 | Ground |
-| SCK (BCLK)  | GPIO 2              | I2S Bit Clock |
-| WS          | GPIO 4              | I2S Word Select (Left/Right Clock) |
-| SD (DIN)    | GPIO 13             | I2S Serial Data Input |
-| L/R         | GND                 | Left channel (connect to GND for mono) |
+| INMP441 Pin | ESP32CAM V2 GPIO | Description |
+|-------------|------------------|-------------|
+| VDD         | 3.3V             | Power supply (3.3V) |
+| GND         | GND              | Ground |
+| SCK (BCLK)  | GPIO 2           | I2S Bit Clock |
+| WS          | GPIO 4           | I2S Word Select (Left/Right Clock) |
+| SD (DIN)    | GPIO 13          | I2S Serial Data Input |
+| L/R         | GND              | Left channel (connect to GND for mono) |
 
 **Note:** The INMP441 is a bottom-port microphone, so ensure the sound port is not blocked when mounting.
 
 **To use the external microphone:**
 
-1. Select the `esp32cam_s3_cam_v3_inmp441` environment in PlatformIO:
+1. Select the `esp32cam_v2_inmp441` environment in PlatformIO:
    ```ini
-   default_envs = esp32cam_s3_cam_v3_inmp441
+   default_envs = esp32cam_v2_inmp441
    ```
    Or build/upload with:
    ```sh
-   pio run -e esp32cam_s3_cam_v3_inmp441
-   pio run -t upload -e esp32cam_s3_cam_v3_inmp441
+   pio run -e esp32cam_v2_inmp441
+   pio run -t upload -e esp32cam_v3_inmp441
    ```
 
 2. The board configuration automatically defines the I2S pins:
