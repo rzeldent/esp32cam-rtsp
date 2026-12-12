@@ -243,31 +243,34 @@ Open the project in Visual Studio Code with the PlatformIO extension installed. 
 - **PlatformIO: Upload (esp32cam)** — uploads the firmware to the device
 - **PlatformIO: Monitor (esp32cam)** — opens the serial monitor to view debug output
 
-## Setting up the ESP32CAM-RTSP
+# Starting up the device at the first time
+When you are starting up the device for the first time, the device will create its own WiFi Access Point with SSID testThing. The status indicator rapidly flashes (it is mostly on).
 
-After the programming of the ESP32, there is no configuration present. This needs to be added.
-To connect initially to the device open the WiFi connections and select the WiFi network / access point called **ESP32CAM-RTSP**.
-Initially there is no password present.
+Use your smartphone (or tablet, or computer) to detect the created WiFi network, and connect to it by using the default password smrtThng8266. After a successful WiFi connection a configuration page is popped up in your smartphone's web browser.
 
-After connecting, the browser should automatically open the status page.
-In case this does not happen automatically, connect to [http://192.168.4.1](http://192.168.4.1).
-In case this does not happen automatically, connect to [http://192.168.4.1](http://192.168.4.1).
-This page will display the current settings and status. On the bottom, there is a link to the config. Click on this link.
+Note, that at this point even if the network is not configured, the device is already ready to use with the factory defaults in an off-line manner.
 
-This link brings up the configuration screen when connecting for the first time.
-This link brings up the configuration screen when connecting for the first time.
+# Configuration page (Config portal)
+After you have connected to the access point created by the device (as described above), you need to enter the configuration page on the web-browser of your smartphone. On the configuration page you will see some fields you can set.
 
-![Configuration screen](assets/Configuration.png)
+Except for the password fields, you will see the item values previously set. (Or for first time setup, the factory default.)
 
-Configure at least:
+For the password fields you will never see any previously set values, and typed values are also hidden. You can reveal the password text you have typed by double-clicking (double-tapping) on the password field. You can then double-click (double-tap) a second time to hide the text again. It is recommended to hide the passwords before submitting the configuration form, as browsers are likely to save non-password form values to use them as recommendation.
 
-- The access point to connect to. No dropdown is present to show available networks!
-- A password for accessing the Access point (AP) when starting. (required)
-- Type of the ESP32-CAM board
+When you are finished providing all the values of your need, please press the Apply button.
 
-When finished press ```Apply``` to save the configuration. The screen will redirect to the status screen.
-Here it is possible to reboot the device so the settings take effect.
-It is also possible to restart manually by pressing the reset button.
+Some fields are protected with constraints, and a validation is performed. In case there is an error in the validation of any field none of them are saved. You even need to re-type values for filled-out passwords in this case.
+
+# Configuration options
+After the first boot, there are some values needs to be set up.
+
+You can set up the following values in the configuration page:
+
+- Thing name (required) - Please change the name of the device to a name you think describes it the most.
+- **AP password (required) - This password is used, when you want to access the device later on. You must provide a password with at least 8, at most 32 characters. You are free to use any characters, furthermore you are encouraged to pick a password at least 12 characters long containing at least 3 character classes.**
+- WiFi SSID (required) - The name of the WiFi network you want the device to connect to.
+- WiFi password (required) - The password of the network above. Note, that unsecured passwords are not supported in your protection
+- Other application parameters
 
 ## Connecting to the configuration
 
