@@ -1,0 +1,16 @@
+# Rename this file to platformio_local.ini (git-ignored) and edit the values.
+# PlatformIO loads it automatically through extra_configs.
+
+[platformio]
+default_envs = esp32cam_ai_thinker
+
+[env:esp32cam_ai_thinker]
+# Used for both the firmware OTA password and the upload auth.
+# Use only letters, digits, - and _ (no quotes or spaces).
+custom_ota_password = change-me
+build_flags =
+  ${env.build_flags}
+  -D 'OTA_PASSWORD="${this.custom_ota_password}"'
+upload_protocol = espota
+upload_port = 192.168.1.100
+upload_flags = --auth=${this.custom_ota_password}
