@@ -189,7 +189,12 @@ void handle_root()
       {"RtspPort", String(rtsp_server.get_rtsp_port())},
       {"AuthRequired", String(param_auth_user.value()[0] != '\0')},
       // OTA
-      {"OtaSupported", String(esp_ota_get_next_update_partition(nullptr) != nullptr)}};
+      {"OtaSupported", String(esp_ota_get_next_update_partition(nullptr) != nullptr)},
+#ifdef FLASH_LED_GPIO
+      {"FlashSupported", "1"}};
+#else
+      {"FlashSupported", "0"}};
+#endif
 
   web_server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
   auto html = moustache_render(index_html_min_start, substitutions);
