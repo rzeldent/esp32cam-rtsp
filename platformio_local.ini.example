@@ -1,4 +1,4 @@
-# Rename this file to platformio_local.ini (git-ignored) and edit the values.
+# Copy this file to platformio_local.ini (git-ignored) and edit the values.
 # PlatformIO loads it automatically through extra_configs.
 
 [platformio]

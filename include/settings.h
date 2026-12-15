@@ -10,6 +10,7 @@
 #ifndef OTA_PASSWORD
 #define OTA_PASSWORD "ESP32CAM-RTSP"
 #endif
+
 // Time servers
 #define NTP_SERVER_1 "nl.pool.ntp.org"
 #define NTP_SERVER_2 "europe.pool.ntp.org"
