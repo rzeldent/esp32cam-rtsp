@@ -22,6 +22,32 @@
 #include <micro_rtsp_source_video_camera.h>
 #include <micro_rtsp_source_audio_i2s.h>
 
+#ifdef FLASH_LED_GPIO
+#ifndef FLASH_LED_LEDC_CHANNEL
+#define FLASH_LED_LEDC_CHANNEL 7
+#endif
+static int current_flash_value = 0;
+
+static inline void flash_led_init()
+{
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcAttachChannel(FLASH_LED_GPIO, 5000, 8, FLASH_LED_LEDC_CHANNEL);
+#else
+  ledcSetup(FLASH_LED_LEDC_CHANNEL, 5000, 8);
+  ledcAttachPin(FLASH_LED_GPIO, FLASH_LED_LEDC_CHANNEL);
+#endif
+}
+
+static inline void flash_led_write(int value)
+{
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcWrite(FLASH_LED_GPIO, value);
+#else
+  ledcWrite(FLASH_LED_LEDC_CHANNEL, value);
+#endif
+}
+#endif
+
 // HTML files
 extern const char index_html_min_start[] asm("_binary_html_index_min_html_start");
 
@@ -174,13 +200,14 @@ void handle_root()
 void handle_flash()
 {
   log_v("handle_flash");
-  // If no value present, use off, otherwise convert v to integer. Depends on analog resolution for max value
-  auto v = web_server.hasArg("v") ? web_server.arg("v").toInt() : 0;
-  // If conversion fails, v = 0
-  analogWrite(FLASH_LED_GPIO, v);
+  if (web_server.hasArg("v"))
+    current_flash_value = constrain(web_server.arg("v").toInt(), 0, 255);
+  else
+    current_flash_value = current_flash_value == 0 ? 255 : 0;
+  flash_led_write(current_flash_value);
 
   web_server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-  web_server.send(200);
+  web_server.send(200, "text/plain", String(current_flash_value));
 }
 #endif
 
@@ -471,11 +498,8 @@ void setup()
 #endif
 
 #ifdef FLASH_LED_GPIO
-  pinMode(FLASH_LED_GPIO, OUTPUT);
-  // Set resolution to 8 bits
-  analogWriteResolution(8);
-  // Turn flash led off
-  analogWrite(FLASH_LED_GPIO, 0);
+  flash_led_init();
+  flash_led_write(0);
 #endif
 
 #ifdef ARDUINO_USB_CDC_ON_BOOT
