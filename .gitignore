@@ -4,3 +4,4 @@ __pycache__/
 *.log
 .DS_Store
 workspace.code-workspace
+platformio_local*.ini
