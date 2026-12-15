@@ -37,12 +37,17 @@ jobs:
         with:
           submodules: 'true'
 
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
       - name: Generate HTML files
         run: |
           chmod +x ./generate_html.sh
           ./generate_html.sh
         shell: bash
-        
+
       - uses: actions/cache@v6
         with:
           path: |
@@ -51,11 +56,6 @@ jobs:
           key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
           restore-keys: |
             ${{ runner.os }}-pio-
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.9'
 
       - name: Install PlatformIO
         run: python -m pip install platformio
