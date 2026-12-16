@@ -36,7 +36,7 @@ bool micro_rtsp_source_audio_i2s::begin()
 
     auto config = i2s_std_config_t{};
     config.clk_cfg = i2s_std_clk_config_t I2S_STD_CLK_DEFAULT_CONFIG(i2s_sample_rate);
-    config.slot_cfg = i2s_std_slot_config_t I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO);
+    config.slot_cfg = i2s_std_slot_config_t I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_MONO);
     config.gpio_cfg.mclk = I2S_GPIO_UNUSED;
     config.gpio_cfg.bclk = static_cast<gpio_num_t>(bclk_pin_);
     config.gpio_cfg.ws = static_cast<gpio_num_t>(ws_pin_);
@@ -73,9 +73,9 @@ bool micro_rtsp_source_audio_i2s::update()
     if (!initialized_)
         return false;
 
-    // Read one chunk of 16 kHz PCM samples (20 ms -> 320 samples -> 640 bytes)
+    // Read one chunk of 16 kHz 32-bit I2S frames (20 ms -> 320 frames -> 1280 bytes)
     const size_t samples_to_read = (i2s_sample_rate * 20) / 1000;
-    const size_t bytes_to_read = samples_to_read * sizeof(int16_t);
+    const size_t bytes_to_read = samples_to_read * sizeof(int32_t);
 
     size_t bytes_read = 0;
     auto err = i2s_channel_read(rx_channel_, pcm_buffer_, bytes_to_read, &bytes_read, 20);
@@ -85,11 +85,15 @@ bool micro_rtsp_source_audio_i2s::update()
         return false;
     }
 
-    const size_t samples_read = bytes_read / sizeof(int16_t);
+    const size_t samples_read = bytes_read / sizeof(int32_t);
     // Downsample 16 kHz -> 8 kHz (take every second sample) and encode a-law
     alaw_size_ = 0;
     for (size_t i = 0; i < samples_read && alaw_size_ < alaw_capacity_; i += 2)
-        alaw_buffer_[alaw_size_++] = linear_to_alaw(pcm_buffer_[i]);
+    {
+        // INMP441 data is 24-bit, left-justified in a 32-bit frame.
+        const auto pcm = static_cast<int16_t>(pcm_buffer_[i] >> 8);
+        alaw_buffer_[alaw_size_++] = linear_to_alaw(pcm);
+    }
 
     return alaw_size_ > 0;
 }
