@@ -237,6 +237,44 @@
     {{/CameraInitialized}}
 
 
+    {{#FlashSupported}}
+    <h2 class="text-center">Flash light</h2>
+    <div class="text-center">
+        <button type="button" class="btn btn-lg btn-primary" onclick="toggleFlash()">Toggle flash</button>
+        <p>
+            <input type="range" id="flash-slider" min="0" max="255" step="1" value="0"
+                style="width: 60%;" oninput="onFlashSlide(this.value)">
+            <br>
+            <span id="flash-state">Off</span>
+        </p>
+    </div>
+    <script>
+        var flashTimer = null;
+
+        function showFlash(v) {
+            document.getElementById('flash-slider').value = v;
+            document.getElementById('flash-state').textContent = v == 0 ? 'Off' : 'On (' + v + ' / 255)';
+        }
+
+        function toggleFlash() {
+            clearTimeout(flashTimer);
+            fetch('flash')
+                .then(function (r) { return r.text(); })
+                .then(showFlash);
+        }
+
+        function onFlashSlide(v) {
+            document.getElementById('flash-state').textContent = v == 0 ? 'Off' : 'On (' + v + ' / 255)';
+            clearTimeout(flashTimer);
+            flashTimer = setTimeout(function () {
+                fetch('flash?v=' + v)
+                    .then(function (r) { return r.text(); })
+                    .then(showFlash);
+            }, 150);
+        }
+    </script>
+    {{/FlashSupported}}
+
     <h2 class="text-center">Special URLs / API</h2>
     <div class="flex-table">
         <div class="row">RTSP camera stream:</div>
