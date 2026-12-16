@@ -25,17 +25,27 @@ jobs:
           - esp32cam_m5stack_unitcam
           - esp32cam_m5stack_unitcams3
           - esp32cam_m5stack_wide
-          - esp32cam_s3_cam_v3
           - esp32cam_s3_wroom_n16r8
           - esp32cam_seeed_xiao_esp32s3_sense
           - esp32cam_ttgo_t_camera
           - esp32cam_ttgo_t_journal
           - m5stack-timer-cam
+          - esp32cam_v2
+          - esp32cam_v2_inmp441
 
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: 'true'
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            ${{ runner.os }}-pio-
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -47,15 +57,6 @@ jobs:
           chmod +x ./generate_html.sh
           ./generate_html.sh
         shell: bash
-
-      - uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cache/pip
-            ~/.platformio/.cache
-          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
-          restore-keys: |
-            ${{ runner.os }}-pio-
 
       - name: Install PlatformIO
         run: python -m pip install platformio

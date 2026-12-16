@@ -134,6 +134,7 @@ To select the right board use the table below and use the configuration that is 
 | Espressif ESP32-Wrover CAM      | ![img](assets/boards/esp32-wrover-cam.jpg)                                                          | ESP32                   | 520KB  | 4MB    | 8MB   | OV2640          |             |                                                                                                                                   |
 | AI-Thinker ESP32-CAM            | ![img](assets/boards/ai-thinker-esp32-cam-ipex.jpg) ![img](assets/boards/ai-thinker-esp32-cam.jpg)  | ESP32                   | 520KB  | 4MB    | 4MB   | OV2640          |             | [https://docs.ai-thinker.com/esp32-cam](https://docs.ai-thinker.com/esp32-cam)                                                    |
 | ESP32-S3-CAM V3 (Type-C)        | ![img](assets/boards/esp32s3-cam-v3.jpg) ![img](assets/boards/esp32s3-cam-v3-camera.jpg)           | ESP32-S3R8              | 512KB  | 8MB    | 8MB   | OV2640 / OV3660 | Flash LED   | [https://nl.aliexpress.com/item/1005008678466795.html](https://nl.aliexpress.com/item/1005008678466795.html)                      |
+| ESP32-S3-CAM V3 (Type-C) with external INMP441 microphone | ![img](assets/boards/esp32s3-cam-v3.jpg) ![img](assets/boards/esp32s3-cam-v3-camera.jpg) | ESP32-S3R8 | 512KB | 8MB | 8MB | OV2640 / OV3660 | Flash LED, External MEMS Mic | [https://nl.aliexpress.com/item/1005008678466795.html](https://nl.aliexpress.com/item/1005008678466795.html) |
 | Espressif ESP-EYE               | ![img](assets/boards/espressif-esp-eye.jpg)                                                         | ESP32                   | 520KB  | 4MB    | 8MB   | OV2640          |             |                                                                                                                                   |
 | Espressif ESP32-S3-EYE          | ![img](assets/boards/espressif-esps3-eye.jpg)                                                       | ESP32-S3                | 520KB  | 4MB    | 8MB   | OV2640          |             | [https://www.espressif.com/en/products/devkits/esp-eye/overview](https://www.espressif.com/en/products/devkits/esp-eye/overview)  |
 | LilyGo camera module            | ![img](assets/boards/lilygo-camera-module.jpg)                                                      | ESP32 Wrover            | 520KB  | 4MB    | 8MB   | OV2640 / OV5640 |             |                                                                                                                                   |
@@ -242,31 +243,34 @@ Open the project in Visual Studio Code with the PlatformIO extension installed. 
 - **PlatformIO: Upload (esp32cam)** — uploads the firmware to the device
 - **PlatformIO: Monitor (esp32cam)** — opens the serial monitor to view debug output
 
-## Setting up the ESP32CAM-RTSP
+# Starting up the device at the first time
+When you are starting up the device for the first time, the device will create its own WiFi Access Point with SSID testThing. The status indicator rapidly flashes (it is mostly on).
 
-After the programming of the ESP32, there is no configuration present. This needs to be added.
-To connect initially to the device open the WiFi connections and select the WiFi network / access point called **ESP32CAM-RTSP**.
-Initially there is no password present.
+Use your smartphone (or tablet, or computer) to detect the created WiFi network, and connect to it by using the default password smrtThng8266. After a successful WiFi connection a configuration page is popped up in your smartphone's web browser.
 
-After connecting, the browser should automatically open the status page.
-In case this does not happen automatically, connect to [http://192.168.4.1](http://192.168.4.1).
-In case this does not happen automatically, connect to [http://192.168.4.1](http://192.168.4.1).
-This page will display the current settings and status. On the bottom, there is a link to the config. Click on this link.
+Note, that at this point even if the network is not configured, the device is already ready to use with the factory defaults in an off-line manner.
 
-This link brings up the configuration screen when connecting for the first time.
-This link brings up the configuration screen when connecting for the first time.
+# Configuration page (Config portal)
+After you have connected to the access point created by the device (as described above), you need to enter the configuration page on the web-browser of your smartphone. On the configuration page you will see some fields you can set.
 
-![Configuration screen](assets/Configuration.png)
+Except for the password fields, you will see the item values previously set. (Or for first time setup, the factory default.)
 
-Configure at least:
+For the password fields you will never see any previously set values, and typed values are also hidden. You can reveal the password text you have typed by double-clicking (double-tapping) on the password field. You can then double-click (double-tap) a second time to hide the text again. It is recommended to hide the passwords before submitting the configuration form, as browsers are likely to save non-password form values to use them as recommendation.
 
-- The access point to connect to. No dropdown is present to show available networks!
-- A password for accessing the Access point (AP) when starting. (required)
-- Type of the ESP32-CAM board
+When you are finished providing all the values of your need, please press the Apply button.
 
-When finished press ```Apply``` to save the configuration. The screen will redirect to the status screen.
-Here it is possible to reboot the device so the settings take effect.
-It is also possible to restart manually by pressing the reset button.
+Some fields are protected with constraints, and a validation is performed. In case there is an error in the validation of any field none of them are saved. You even need to re-type values for filled-out passwords in this case.
+
+# Configuration options
+After the first boot, there are some values needs to be set up.
+
+You can set up the following values in the configuration page:
+
+- Thing name (required) - Please change the name of the device to a name you think describes it the most.
+- **AP password (required) - This password is used, when you want to access the device later on. You must provide a password with at least 8, at most 32 characters. You are free to use any characters, furthermore you are encouraged to pick a password at least 12 characters long containing at least 3 character classes.**
+- WiFi SSID (required) - The name of the WiFi network you want the device to connect to.
+- WiFi password (required) - The password of the network above. Note, that unsecured passwords are not supported in your protection
+- Other application parameters
 
 ## Connecting to the configuration
 
@@ -393,17 +397,56 @@ Receiving SRTP on UDP 50000 ...
 
 ### Audio
 
-When the board has an onboard I2S microphone, an additional audio track is offered and streamed
+When an I2S microphone is configured, an additional audio track is offered and streamed
 together with the video as G.711 a-law (PCMA, 8 kHz mono). VLC plays it automatically.
-Currently audio is enabled for the Seeed Studio XIAO ESP32S3 SENSE board (see `boards/` and the
-`MIC_I2S_*` defines). To enable it on another board, add the microphone I2S pins to its board
+The `esp32cam_v2_inmp441` board configuration enables an external INMP441 microphone.
+The XIAO ESP32S3 Sense onboard microphone uses PDM, which is not currently supported.
+To enable an I2S microphone on another board, add its pins and I2S port to the board
 configuration, for example:
 
 ```json
-"'-D MIC_I2S_BCLK=17'",
-"'-D MIC_I2S_WS=42'",
-"'-D MIC_I2S_DIN=41'"
+"'-D MIC_I2S_BCLK=2'",
+"'-D MIC_I2S_WS=4'",
+"'-D MIC_I2S_DIN=13'",
+"'-D MIC_I2S_PORT=I2S_NUM_1'"
 ```
+
+#### External MEMS Microphone (INMP441) for ESP32CAM V2
+
+The ESP32-CAM V2 (Type-C) board can be used with an external **INMP441 I2S MEMS microphone** to add audio streaming capability. A pre-configured board definition `esp32cam_v2_inmp441` is available in PlatformIO.
+
+**Wiring the INMP441 to ESP32-CAM V2:**
+
+| INMP441 Pin | ESP32CAM V2 GPIO | Description |
+|-------------|------------------|-------------|
+| VDD         | 3.3V             | Power supply (3.3V) |
+| GND         | GND              | Ground |
+| SCK (BCLK)  | GPIO 2           | I2S Bit Clock |
+| WS          | GPIO 4           | I2S Word Select (Left/Right Clock) |
+| SD (DIN)    | GPIO 13          | I2S Serial Data Input |
+| L/R         | GND              | Left channel (connect to GND for mono) |
+
+**Note:** The INMP441 is a bottom-port microphone, so ensure the sound port is not blocked when mounting.
+
+**To use the external microphone:**
+
+1. Select the `esp32cam_v2_inmp441` environment in PlatformIO:
+   ```ini
+   default_envs = esp32cam_v2_inmp441
+   ```
+   Or build/upload with:
+   ```sh
+   pio run -e esp32cam_v2_inmp441
+   pio run -t upload -e esp32cam_v2_inmp441
+   ```
+
+2. The board configuration automatically defines the I2S pins:
+   - `MIC_I2S_BCLK=2`
+   - `MIC_I2S_WS=4`
+   - `MIC_I2S_DIN=13`
+   - `MIC_I2S_PORT=I2S_NUM_1`
+
+3. After flashing, the RTSP stream will include an audio track (G.711 a-law, 8 kHz mono) alongside the video.
 
 ### ffmpeg
 

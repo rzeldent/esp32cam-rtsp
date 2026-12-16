@@ -6,6 +6,7 @@
     },
     "core": "esp32",
     "extra_flags": [
+      "'-D ARDUINO_ESP32_DEV'",
       "'-D ESP32CAM_AI_THINKER'",
       "'-D BOARD_HAS_PSRAM'",
       "'-mfix-esp32-psram-cache-issue'",
@@ -36,7 +37,7 @@
       "'-D CAMERA_CONFIG_SCCB_I2C_PORT=I2C_NUM_0'"
     ],
     "f_cpu": "240000000L",
-    "f_flash": "40000000L",
+    "f_flash": "80000000L",
     "flash_mode": "dio",
     "mcu": "esp32",
     "variant": "esp32"
@@ -54,7 +55,7 @@
     "arduino",
     "espidf"
   ],
-  "name": "ESP32CAM AI Thinker",
+  "name": "AI Thinker ESP32-CAM",
   "upload": {
     "flash_size": "4MB",
     "maximum_ram_size": 327680,
@@ -63,5 +64,5 @@
     "speed": 460800
   },
   "url": "https://docs.ai-thinker.com/esp32-cam",
-  "vendor": "Anxinke"
+  "vendor": "AI Thinker"
 }
