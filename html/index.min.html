@@ -6,6 +6,7 @@
         }
 
         function toggleFlash() {
+            clearTimeout(flashTimer);
             fetch('flash')
                 .then(function (r) { return r.text(); })
                 .then(showFlash);
