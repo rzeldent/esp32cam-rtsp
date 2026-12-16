@@ -35,7 +35,7 @@
       "'-D CAMERA_CONFIG_FB_LOCATION=CAMERA_FB_IN_PSRAM'",
       "'-D CAMERA_CONFIG_SCCB_I2C_PORT=I2C_NUM_0'",
       "'-D MIC_I2S_BCLK=2'",
-      "'-D MIC_I2S_WS=4'",
+      "'-D MIC_I2S_WS=14'",
       "'-D MIC_I2S_DIN=13'",
       "'-D MIC_I2S_PORT=I2S_NUM_1'"
     ],

@@ -406,7 +406,7 @@ configuration, for example:
 
 ```json
 "'-D MIC_I2S_BCLK=2'",
-"'-D MIC_I2S_WS=4'",
+"'-D MIC_I2S_WS=14'",
 "'-D MIC_I2S_DIN=13'",
 "'-D MIC_I2S_PORT=I2S_NUM_1'"
 ```
@@ -422,7 +422,7 @@ The ESP32-CAM V2 (Type-C) board can be used with an external **INMP441 I2S MEMS 
 | VDD         | 3.3V             | Power supply (3.3V) |
 | GND         | GND              | Ground |
 | SCK (BCLK)  | GPIO 2           | I2S Bit Clock |
-| WS          | GPIO 4           | I2S Word Select (Left/Right Clock) |
+| WS          | GPIO 14          | I2S Word Select (Left/Right Clock) |
 | SD (DIN)    | GPIO 13          | I2S Serial Data Input |
 | L/R         | GND              | Left channel (connect to GND for mono) |
 
@@ -442,7 +442,7 @@ The ESP32-CAM V2 (Type-C) board can be used with an external **INMP441 I2S MEMS 
 
 2. The board configuration automatically defines the I2S pins:
    - `MIC_I2S_BCLK=2`
-   - `MIC_I2S_WS=4`
+   - `MIC_I2S_WS=14`
    - `MIC_I2S_DIN=13`
    - `MIC_I2S_PORT=I2S_NUM_1`
 
