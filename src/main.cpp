@@ -62,10 +62,10 @@ DNSServer dnsServer;
 // ESP32 Camera
 micro_rtsp_source_video_camera camera;
 
-#ifdef MIC_I2S_BCLK
-// Optional audio: capture from the onboard I2S MEMS microphone and stream it
+#ifdef MIC_I2S_PORT
+// Optional audio: capture from an I2S MEMS microphone and stream it
 // as G.711 a-law together with the video (see boards/*.json for the pins).
-micro_rtsp_source_audio_i2s audio(MIC_I2S_BCLK, MIC_I2S_WS, MIC_I2S_DIN);
+micro_rtsp_source_audio_i2s audio(MIC_I2S_PORT, MIC_I2S_BCLK, MIC_I2S_WS, MIC_I2S_DIN);
 micro_rtsp_server rtsp_server(DEFAULT_WWW_REALM, &camera, &audio);
 #else
 micro_rtsp_server rtsp_server(DEFAULT_WWW_REALM, &camera);
@@ -473,7 +473,7 @@ void setup()
 #ifdef FLASH_LED_GPIO
   pinMode(FLASH_LED_GPIO, OUTPUT);
   // Set resolution to 8 bits
-  analogWriteResolution(8);
+  analogWriteResolution(FLASH_LED_GPIO, 8);
   // Turn flash led off
   analogWrite(FLASH_LED_GPIO, 0);
 #endif
@@ -493,7 +493,7 @@ void setup()
   if (CAMERA_CONFIG_FB_LOCATION == CAMERA_FB_IN_PSRAM && !psramInit())
     log_e("Failed to initialize PSRAM");
 
-#ifdef MIC_I2S_BCLK
+#ifdef MIC_I2S_PORT
   if (!audio.begin())
     log_e("Failed to initialize the I2S microphone");
 #endif

@@ -6,8 +6,10 @@
 
 #include <jpg.h>
 #include <micro_rtsp_source_video.h>
+#include <micro_rtsp_requests.h>
 #include <micro_rtsp_streamer.h>
 #include <micro_rtsp_srtp.h>
+#include <limits>
 
 static unsigned char jpeg[8468] = {
     // SOI
@@ -270,6 +272,29 @@ void test_jpg_restart_markers()
     TEST_ASSERT_EQUAL_UINT8(0xd0, jpg.jpeg_data_start[9]);
 }
 
+void test_rtsp_cseq_validation()
+{
+    micro_rtsp_requests requests("test");
+    requests.set_credentials("user", "password");
+    const std::string prefix = "DESCRIBE rtsp://example.com/mjpeg/1 RTSP/1.0\r\nCSeq: ";
+    const std::string suffix = "\r\n\r\n";
+    const std::string invalid[] = {
+        "", "abc", "12abc", "-1", "+1", std::string("1\0", 2),
+        std::to_string(std::numeric_limits<unsigned long>::max()) + "0"};
+    for (const auto &value : invalid)
+    {
+        auto response = requests.process_request(prefix + value + suffix);
+        TEST_ASSERT_EQUAL(0, response.find("RTSP/1.0 400 Invalid Sequence\r\nCSeq: 0\r\n"));
+    }
+
+    auto response = requests.process_request(prefix + "42" + suffix);
+    TEST_ASSERT_EQUAL(0, response.find("RTSP/1.0 401 Unauthorized\r\nCSeq: 42\r\n"));
+    response = requests.process_request("OPTIONS * RTSP/1.0\r\nCSeq: " +
+                                        std::to_string(std::numeric_limits<unsigned long>::max()) + suffix);
+    TEST_ASSERT_EQUAL(0, response.find("RTSP/1.0 200 OK\r\nCSeq: " +
+                                      std::to_string(std::numeric_limits<unsigned long>::max()) + "\r\n"));
+}
+
 void setup()
 {
     // Disable brownout
@@ -285,6 +310,7 @@ void setup()
     RUN_TEST(test_struct_sizes);
     RUN_TEST(test_streamer_packet);
     RUN_TEST(test_srtp_protect);
+    RUN_TEST(test_rtsp_cseq_validation);
     UNITY_END();
 }
 
