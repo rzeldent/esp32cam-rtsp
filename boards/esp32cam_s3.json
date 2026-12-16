@@ -10,10 +10,12 @@
       "'-D ARDUINO_ESP32_DEV'",
       "'-D ESP32CAM_AI_THINKER'",
       "'-D BOARD_HAS_PSRAM'",
+      "'-D ARDUINO_USB_MODE=1'",
+      "'-D ARDUINO_USB_CDC_ON_BOOT=1'",
       "'-mfix-esp32-psram-cache-issue'",
       "'-D FLASH_LED_GPIO=2'",
       "'-D USER_LED_GPIO=3'",
-      "'-D USER_LED_ON_LEVEL=LOW'",      
+      "'-D USER_LED_ON_LEVEL=LOW'",
       "'-D CAMERA_CONFIG_PIN_PWDN=GPIO_NUM_NC'",
       "'-D CAMERA_CONFIG_PIN_RESET=GPIO_NUM_NC'",
       "'-D CAMERA_CONFIG_PIN_XCLK=15'",
@@ -56,7 +58,7 @@
     "espidf"
   ],
   "name": "ESP32CAM S3 (Type-C)",
- "upload": {
+  "upload": {
     "flash_size": "16MB",
     "maximum_ram_size": 327680,
     "maximum_size": 16777216,
