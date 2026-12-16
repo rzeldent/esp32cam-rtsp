@@ -43,7 +43,7 @@ micro_rtsp_source_video_camera::~micro_rtsp_source_video_camera()
 
 esp_err_t micro_rtsp_source_video_camera::initialize(framesize_t frame_size, int jpeg_quality)
 {
-    const camera_config_t camera_config = {
+    camera_config_t camera_config = {
         .pin_pwdn = CAMERA_CONFIG_PIN_PWDN,         // GPIO pin for camera power down line
         .pin_reset = CAMERA_CONFIG_PIN_RESET,       // GPIO pin for camera reset line
         .pin_xclk = CAMERA_CONFIG_PIN_XCLK,         // GPIO pin for camera XCLK line

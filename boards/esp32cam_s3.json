@@ -2,19 +2,20 @@
   "build": {
     "arduino": {
       "ldscript": "esp32s3_out.ld",
-      "partitions": "default_8MB.csv",
+      "partitions": "default_16MB.csv",
       "memory_type": "qio_opi"
     },
     "core": "esp32",
     "extra_flags": [
-      "'-D ESP32CAM_S3_CAM_V3'",
-      "'-D ARDUINO_ESP32S3_DEV'",
-      "'-D ARDUINO_USB_MODE=1'",
+      "'-D ARDUINO_ESP32_DEV'",
+      "'-D ESP32CAM_AI_THINKER'",
       "'-D BOARD_HAS_PSRAM'",
-      "'-D ARDUINO_RUNNING_CORE=1'",
-      "'-D ARDUINO_EVENT_RUNNING_CORE=1'",
+      "'-D ARDUINO_USB_MODE=1'",
       "'-D ARDUINO_USB_CDC_ON_BOOT=1'",
-      "'-D FLASH_LED_GPIO=3'",
+      "'-mfix-esp32-psram-cache-issue'",
+      "'-D FLASH_LED_GPIO=2'",
+      "'-D USER_LED_GPIO=3'",
+      "'-D USER_LED_ON_LEVEL=LOW'",
       "'-D CAMERA_CONFIG_PIN_PWDN=GPIO_NUM_NC'",
       "'-D CAMERA_CONFIG_PIN_RESET=GPIO_NUM_NC'",
       "'-D CAMERA_CONFIG_PIN_XCLK=15'",
@@ -40,20 +41,14 @@
     ],
     "f_cpu": "240000000L",
     "f_flash": "80000000L",
-    "flash_mode": "qio",
+    "flash_mode": "dio",
     "psram_type": "opi",
-    "hwids": [
-      [
-        "0x303A",
-        "0x1001"
-      ]
-    ],
     "mcu": "esp32s3",
     "variant": "esp32s3"
   },
   "connectivity": [
-    "bluetooth",
-    "wifi"
+    "wifi",
+    "bluetooth"
   ],
   "debug": {
     "openocd_target": "esp32s3.cfg"
@@ -62,11 +57,11 @@
     "arduino",
     "espidf"
   ],
-  "name": "ESP32-S3-CAM V3 (Type-C)",
+  "name": "ESP32CAM S3 (Type-C)",
   "upload": {
-    "flash_size": "8MB",
+    "flash_size": "16MB",
     "maximum_ram_size": 327680,
-    "maximum_size": 8388608,
+    "maximum_size": 16777216,
     "require_upload_port": true,
     "speed": 921600
   },

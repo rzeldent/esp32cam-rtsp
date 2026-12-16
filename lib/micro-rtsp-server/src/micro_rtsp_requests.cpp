@@ -4,6 +4,7 @@
 #include <ctime>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <regex>
 
 #include "micro_rtsp_requests.h"
@@ -457,7 +458,18 @@ std::string micro_rtsp_requests::process_request(const std::string &request)
     const auto cseq_it = headers.find("CSeq");
     if (cseq_it == headers.end())
         return handle_rtsp_error(0, 400, "No Sequence Found");
-    auto cseq = std::stoul(cseq_it->second);
+    auto cseq = 0ul;
+    if (cseq_it->second.empty())
+        return handle_rtsp_error(0, 400, "Invalid Sequence");
+    for (auto c : cseq_it->second)
+    {
+        if (c < '0' || c > '9')
+            return handle_rtsp_error(0, 400, "Invalid Sequence");
+        auto digit = static_cast<unsigned long>(c - '0');
+        if (cseq > (std::numeric_limits<unsigned long>::max() - digit) / 10)
+            return handle_rtsp_error(0, 400, "Invalid Sequence");
+        cseq = cseq * 10 + digit;
+    }
 
     // RTSP Basic authentication (RFC 2617). OPTIONS stays open so clients can
     // discover the endpoint; every other request must present credentials when
