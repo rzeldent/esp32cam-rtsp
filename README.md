@@ -517,6 +517,15 @@ connected to a USB programmer for every update.
 > time** you install a build that supports OTA you must flash it over USB so the new partition table
 > is written. After that, updates can be done over WiFi.
 
+To change the OTA password, update `custom_ota_password` in your `platformio_local.ini` (if you
+use one); this keeps the password compiled into the firmware and the PlatformIO upload
+authentication in sync. Otherwise, change `OTA_PASSWORD` in `include/settings.h` and use the same
+unquoted value for OTA upload authentication. Flash the new firmware once over USB; until it is
+installed, the running firmware still expects the old password.
+
+Future OTA uploads will use the new password. **Do not erase the flash just to change the OTA
+password**; erasing is only needed for a full reset and also removes saved device configuration.
+
 ### PlatformIO / Arduino IDE (espota)
 
 Build the firmware normally and upload it over WiFi with PlatformIO, replacing the IP address and
