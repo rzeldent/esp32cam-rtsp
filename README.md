@@ -18,6 +18,7 @@ Flashing this software on a ESP32CAM module will make it a **RTSP streaming came
 - [Supported boards](#boards)
 - [Installing and running PlatformIO](#installing-and-running-platformio)
 - [Putting the ESP32-CAM in download mode](#putting-the-esp32-cam-in-download-mode)
+- [Flashing from the browser (web flasher)](#flashing-from-the-browser-web-flasher)
 - [Compiling and deploying the software](#compiling-and-deploying-the-software)
 - [Setting up the ESP32CAM-RTSP](#setting-up-the-esp32cam-rtsp)
 - [Connecting to the configuration](#connecting-to-the-configuration)
@@ -177,6 +178,37 @@ When using an FTDI adapter, make sure the adapter is set to 3.3 volt before conn
 ![ESP FTDI wiring](assets/ESP32CAM-to-FTDI.png)
 
 After programming remove the wire to the GPIO0 pin to exit the download mode.
+
+## Flashing from the browser (web flasher)
+
+The firmware can also be installed directly from a web browser over USB, without installing PlatformIO or any other tool.
+The flasher page lives in the [flasher](flasher/) directory. Select your board, optionally enable **Erase flash before flashing** (or use **Erase flash only** to wipe the board), and click **Connect and flash**.
+
+When GitHub Pages is enabled for this repository (Settings → Pages → Build and deployment → Source: GitHub Actions), the
+[Build and deploy web flasher](.github/workflows/flasher.yml) workflow publishes the page at
+<https://rzeldent.github.io/esp32cam-rtsp/flasher/>. It runs when a release is published, when the flasher or board configuration
+changes on `main`, and can be started manually from the Actions tab.
+
+Requirements:
+
+- Google Chrome or Microsoft Edge on desktop or Android (Web Serial is not supported in Firefox, Safari or on iOS),
+- the page must be opened over HTTPS or from `localhost`,
+- a USB cable that supports data; for an ESP32-CAM-MB or FTDI adapter put the board in download mode as described above.
+
+The flasher downloads the merged firmware image for the selected board from `flasher/firmware/<environment>.bin`, checks the
+detected chip and writes the image to offset `0`. This works for a first installation as well as for updates over USB.
+
+To build and serve the flasher locally:
+
+```sh
+pio run                          # build the firmware for all boards
+python flasher/build_firmware.py # merge bootloader, partition table and application
+python -m http.server 8000       # serve the repository root
+```
+
+Open <http://localhost:8000/flasher/> in Chrome or Edge. Pass `--env <environment>` to `build_firmware.py` to merge only one
+board (for example `--env esp32cam_ai_thinker`). The script uses esptool from PlatformIO or from your Python environment
+(`python -m pip install esptool`).
 
 ## Compiling and deploying the software
 
@@ -672,6 +704,8 @@ esp32cam-rtsp depends on PlatformIO, IotWebConf, Bootstrap 5, micro-moustache an
 
 ## Change history
 
+- December 2026
+  - Added a browser-based web flasher (`flasher/`) to flash and erase boards over USB
 - September 2026
   - Added support for the ESP32-S3-CAM V3 (Type-C), an ESP32-S3 camera module
 - August 2026

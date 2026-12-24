@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32CAM-RTSP Web Flasher</title>
+  <meta name="description" content="Flash the ESP32CAM-RTSP firmware directly from your browser over USB.">
+  <link rel="stylesheet" href="flasher.css">
+</head>
+
+<body>
+  <header class="page-header">
+    <div class="wrap">
+      <h1>ESP32CAM-RTSP <span>Web Flasher</span></h1>
+      <p>Install or update the ESP32CAM-RTSP firmware directly from your browser over USB. No toolchain needed.</p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="panel devices-panel" aria-labelledby="devices-title">
+      <div class="panel-head">
+        <h2 id="devices-title">1. Select your board</h2>
+        <input id="device-filter" type="search" placeholder="Filter boards&hellip;" autocomplete="off" aria-label="Filter boards">
+      </div>
+      <div id="device-grid" class="device-grid" role="group" aria-label="Supported boards"></div>
+      <p id="empty-filter" class="muted" hidden>No boards match your filter.</p>
+    </section>
+
+    <section class="panel install-panel" aria-labelledby="install-title">
+      <div class="panel-head">
+        <h2 id="install-title">2. Flash firmware</h2>
+      </div>
+
+      <div id="browser-warning" class="alert alert-error" role="alert" hidden></div>
+
+      <div id="selected-device" class="selected-device">
+        <p class="muted">Select a board to get started.</p>
+      </div>
+
+      <label class="option" for="erase-first">
+        <input type="checkbox" id="erase-first">
+        <span>
+          <strong>Erase flash before flashing</strong>
+          <small>Deletes the entire flash, including Wi-Fi settings and configuration. Recommended for a first install or when a board behaves unexpectedly.</small>
+        </span>
+      </label>
+
+      <div class="actions">
+        <button id="flash-button" class="btn btn-primary" type="button" disabled>Connect and flash</button>
+        <button id="erase-button" class="btn btn-danger" type="button" disabled>Erase flash only</button>
+      </div>
+
+      <div id="progress" class="progress" hidden>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="status-text" class="status-text" role="status" aria-live="polite">Idle</div>
+      </div>
+
+      <details id="log-box" class="log-box" hidden>
+        <summary>Show log</summary>
+        <pre id="log"></pre>
+      </details>
+
+      <div class="notes">
+        <p>After flashing, the device starts a Wi-Fi access point <code>testThing</code> (password <code>smrtThng8266</code>). Connect to it and open <code>http://192.168.4.1</code> to configure the camera.</p>
+        <p>Requires Chrome or Edge on desktop or Android (Web Serial). The page must be opened over HTTPS or from <code>localhost</code>.</p>
+        <p>If connecting fails, put the board in download mode: hold <strong>BOOT</strong> (or GPIO0), press and release <strong>RESET</strong>, then release <strong>BOOT</strong>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>ESP32CAM-RTSP web flasher &middot; <a href="https://github.com/rzeldent/esp32cam-rtsp" target="_blank" rel="noopener noreferrer">Project on GitHub</a></p>
+  </footer>
+
+  <script type="module" src="flasher.js"></script>
+</body>
+
+</html>

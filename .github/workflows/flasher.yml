@@ -1,0 +1,151 @@
+name: Build and deploy web flasher
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'flasher/**'
+      - 'boards/**'
+      - 'platformio.ini'
+      - '.github/workflows/flasher.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-firmware:
+    name: Build firmware (${{ matrix.environment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        environment:
+          - esp32cam_ai_thinker
+          - esp32cam_espressif_esp_eye
+          - esp32cam_espressif_esp32s2_cam_board
+          - esp32cam_espressif_esp32s2_cam_header
+          - esp32cam_espressif_esp32s3_cam_lcd
+          - esp32cam_espressif_esp32s3_eye
+          - esp32cam_freenove_s3_wroom_n8r8
+          - esp32cam_freenove_wrover_kit
+          - esp32cam_m5stack_atoms3r
+          - esp32cam_m5stack_camera
+          - esp32cam_m5stack_camera_psram
+          - esp32cam_m5stack_esp32cam
+          - esp32cam_m5stack_m5poecam_w
+          - esp32cam_m5stack_unitcam
+          - esp32cam_m5stack_unitcams3
+          - esp32cam_m5stack_wide
+          - esp32cam_s3_wroom_n16r8
+          - esp32cam_seeed_xiao_esp32s3_sense
+          - esp32cam_ttgo_t_camera
+          - esp32cam_ttgo_t_journal
+          - m5stack-timer-cam
+          - esp32cam_v2
+          - esp32cam_v2_inmp441
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: 'true'
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            ${{ runner.os }}-pio-
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Generate HTML files
+        run: |
+          chmod +x ./generate_html.sh
+          ./generate_html.sh
+        shell: bash
+
+      - name: Install PlatformIO and esptool
+        run: python -m pip install platformio esptool
+
+      - name: Build firmware -e ${{ matrix.environment }}
+        run: platformio run -e ${{ matrix.environment }}
+
+      - name: Create merged flash image
+        run: python flasher/build_firmware.py --env ${{ matrix.environment }}
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: flasher-${{ matrix.environment }}
+          path: flasher/firmware/${{ matrix.environment }}.bin
+
+  deploy:
+    name: Deploy web flasher
+    needs: build-firmware
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download merged firmware
+        uses: actions/download-artifact@v8
+        with:
+          pattern: flasher-*
+          path: _downloads
+          merge-multiple: true
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site/flasher/firmware _site/assets/boards
+          cp flasher/index.html flasher/flasher.css flasher/flasher.js flasher/devices.js _site/flasher/
+          cp _downloads/*.bin _site/flasher/firmware/
+          find assets/boards -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -exec cp {} _site/assets/boards/ \;
+          cat > _site/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta http-equiv="refresh" content="0; url=flasher/">
+            <title>ESP32CAM-RTSP Web Flasher</title>
+          </head>
+          <body>
+            <p><a href="flasher/">Open the ESP32CAM-RTSP web flasher</a></p>
+          </body>
+          </html>
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

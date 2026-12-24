@@ -5,3 +5,9 @@
 .vscode/ipch
 *.log
 platformio_local*.ini
+
+# Merged firmware images for the web flasher (see flasher/build_firmware.py)
+flasher/firmware/*.bin
+
+# Python bytecode
+__pycache__/
