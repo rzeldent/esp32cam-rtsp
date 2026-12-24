@@ -189,6 +189,10 @@ When GitHub Pages is enabled for this repository (Settings → Pages → Build a
 <https://rzeldent.github.io/esp32cam-rtsp/flasher/>. It runs when a release is published, when the flasher or board configuration
 changes on `main`, and can be started manually from the Actions tab.
 
+Releases are created from the Actions tab with the [Create release](.github/workflows/release.yml) workflow: it builds every
+board, tags the selected commit, attaches one `<environment>.zip` (containing `firmware.bin` and `build-info.txt`) per board to
+the GitHub release and triggers the web flasher deployment.
+
 Requirements:
 
 - Google Chrome or Microsoft Edge on desktop or Android (Web Serial is not supported in Firefox, Safari or on iOS),

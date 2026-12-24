@@ -1,0 +1,163 @@
+name: Create release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'New release tag (for example, 1.0.9)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        environment:
+          - esp32cam_ai_thinker
+          - esp32cam_espressif_esp_eye
+          - esp32cam_espressif_esp32s2_cam_board
+          - esp32cam_espressif_esp32s2_cam_header
+          - esp32cam_espressif_esp32s3_cam_lcd
+          - esp32cam_espressif_esp32s3_eye
+          - esp32cam_freenove_s3_wroom_n8r8
+          - esp32cam_freenove_wrover_kit
+          - esp32cam_m5stack_atoms3r
+          - esp32cam_m5stack_camera
+          - esp32cam_m5stack_camera_psram
+          - esp32cam_m5stack_esp32cam
+          - esp32cam_m5stack_m5poecam_w
+          - esp32cam_m5stack_unitcam
+          - esp32cam_m5stack_unitcams3
+          - esp32cam_m5stack_wide
+          - esp32cam_s3_wroom_n16r8
+          - esp32cam_seeed_xiao_esp32s3_sense
+          - esp32cam_ttgo_t_camera
+          - esp32cam_ttgo_t_journal
+          - m5stack-timer-cam
+          - esp32cam_v2
+          - esp32cam_v2_inmp441
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          submodules: 'true'
+
+      - name: Validate new tag
+        shell: bash
+        run: |
+          if [[ "$RELEASE_TAG" == -* ]] || ! git check-ref-format "refs/tags/$RELEASE_TAG"; then
+            echo "::error::Invalid release tag"
+            exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+            echo "::error::Release tag already exists; choose a new tag"
+            exit 1
+          fi
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            ${{ runner.os }}-pio-
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Generate HTML files
+        run: |
+          chmod +x ./generate_html.sh
+          ./generate_html.sh
+        shell: bash
+
+      - name: Install PlatformIO
+        run: python -m pip install platformio
+
+      - name: Build firmware
+        run: platformio run -e ${{ matrix.environment }}
+
+      - name: Prepare release files
+        shell: bash
+        run: |
+          mkdir -p artifacts/${{ matrix.environment }}
+          cp .pio/build/${{ matrix.environment }}/firmware.bin artifacts/${{ matrix.environment }}/firmware.bin
+          {
+            echo "Build Date: $(date -u)"
+            echo "Environment: ${{ matrix.environment }}"
+            echo "Commit: ${{ github.sha }}"
+            echo "Ref: refs/tags/$RELEASE_TAG"
+          } > artifacts/${{ matrix.environment }}/build-info.txt
+          (cd artifacts/${{ matrix.environment }} && python -m zipfile -c "../${{ matrix.environment }}.zip" firmware.bin build-info.txt)
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.environment }}
+          path: artifacts/${{ matrix.environment }}.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Download firmware
+        uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: artifacts
+
+      - name: Tag source commit
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag --annotate --message "Release $RELEASE_TAG" -- "$RELEASE_TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$RELEASE_TAG"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$RELEASE_TAG" \
+            --verify-tag \
+            --title "$RELEASE_TAG" \
+            --generate-notes \
+            artifacts/*.zip
+
+      - name: Trigger web flasher deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run flasher.yml --ref "$RELEASE_TAG"
